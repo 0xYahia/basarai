@@ -165,6 +165,6 @@ npm run dev
 | `make dev-backend` | Run backend locally |
 | `make dev-frontend` | Run frontend locally |
 | `make lint` | Lint backend + frontend |
-| `make test` | Run backend tests |
+| `make test` | Run backend + frontend tests |
 
 See [docs/docker.md](docs/docker.md) for full Docker/deployment details.

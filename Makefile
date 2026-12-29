@@ -62,4 +62,5 @@ lint:
 	cd frontend && npm run lint
 
 test:
-	cd backend && pytest
+	cd backend && PATH="$(CURDIR)/backend/venv/bin:$$PATH" pytest
+	cd frontend && npm test
