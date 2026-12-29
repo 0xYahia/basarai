@@ -3,6 +3,7 @@
 import type { Provider } from '@/types'
 import type { ActiveKeys } from '@/hooks/use-active-keys'
 import { NoKeyNotice } from '@/components/generation/no-key-notice'
+import { Notice } from '@/components/ui/notice'
 import { Eyebrow } from '@/components/ui/eyebrow'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 
@@ -10,14 +11,17 @@ interface ProviderSelectorProps {
   value: Provider
   onChange: (value: Provider) => void
   activeKeys: ActiveKeys
+  testMode: boolean
+  cloudflareEnabled: boolean
   brandId: string
   disabled?: boolean
 }
 
 export function ProviderSelector({
-  value, onChange, activeKeys, brandId, disabled,
+  value, onChange, activeKeys, testMode, cloudflareEnabled, brandId, disabled,
 }: ProviderSelectorProps) {
   const currentHasKey =
+    (value === 'cloudflare' && cloudflareEnabled) ||
     (value === 'openai' && activeKeys.openaiActive) ||
     (value === 'gemini' && activeKeys.geminiActive)
 
@@ -30,11 +34,18 @@ export function ProviderSelector({
         onChange={onChange}
         disabled={disabled}
         options={[
+          ...(cloudflareEnabled
+            ? [{ value: 'cloudflare' as const, label: 'Cloudflare (free)' }]
+            : []),
           { value: 'openai', label: 'OpenAI' },
           { value: 'gemini', label: 'Gemini' },
         ]}
       />
-      {!currentHasKey && <NoKeyNotice provider={value} brandId={brandId} />}
+      {testMode ? (
+        <Notice>Test mode: free placeholder images, no AI.</Notice>
+      ) : (
+        !currentHasKey && <NoKeyNotice provider={value} brandId={brandId} />
+      )}
     </div>
   )
 }

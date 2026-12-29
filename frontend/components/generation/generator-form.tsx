@@ -30,7 +30,7 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
-  const { activeKeys, loading: keysLoading } = useActiveKeys(brandId)
+  const { activeKeys, testMode, cloudflareEnabled, loading: keysLoading } = useActiveKeys(brandId)
   const { state, generate, reset } = useGenerate(brandId)
 
   useEffect(() => {
@@ -39,7 +39,10 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
 
   useEffect(() => {
     if (keysLoading || providerInitialized) return
-    if (activeKeys.openaiActive && !activeKeys.geminiActive) {
+    if (cloudflareEnabled) {
+      // Free, so never default to a provider that bills the user.
+      setProvider('cloudflare')
+    } else if (activeKeys.openaiActive && !activeKeys.geminiActive) {
       setProvider('openai')
     } else if (!activeKeys.openaiActive && activeKeys.geminiActive) {
       setProvider('gemini')
@@ -49,18 +52,20 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
       setProvider('openai')
     }
     setProviderInitialized(true)
-  }, [keysLoading, activeKeys, providerInitialized])
+  }, [keysLoading, activeKeys, cloudflareEnabled, providerInitialized])
 
   const trimmedLen = prompt.trim().length
   const submitting = state.status === 'submitting'
-  const hasActiveKey =
+  const canUseProvider =
+    testMode ||
+    (provider === 'cloudflare' && cloudflareEnabled) ||
     (provider === 'openai' && activeKeys.openaiActive) ||
     (provider === 'gemini' && activeKeys.geminiActive)
   const generateDisabled =
     submitting ||
     trimmedLen < 3 ||
     trimmedLen > 4000 ||
-    !hasActiveKey
+    !canUseProvider
 
   const presetInfo = PLATFORM_PRESETS[preset]
   const canvasStatus =
@@ -125,6 +130,8 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
               value={provider}
               onChange={setProvider}
               activeKeys={activeKeys}
+              testMode={testMode}
+              cloudflareEnabled={cloudflareEnabled}
               brandId={brandId}
               disabled={submitting}
             />

@@ -7,7 +7,10 @@ CONTAINER_NAME ?= basarai-app
 APP_PORT ?= 3001
 
 # Docker
+# macOS keeps ._* metadata files on exFAT/network drives. Docker fails on them
+# ("failed to xattr") even when .dockerignore lists them, so clear them first.
 build:
+	@find . -path ./.git -prune -o -type f -name '._*' -exec rm -f {} +
 	@source frontend/.env.local 2>/dev/null || true; \
 	[ -n "$${NEXT_PUBLIC_SUPABASE_URL}" ] || { echo "ERROR: NEXT_PUBLIC_SUPABASE_URL not set (check frontend/.env.local or shell env)"; exit 1; }; \
 	[ -n "$${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}" ] || { echo "ERROR: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY not set (check frontend/.env.local or shell env)"; exit 1; }; \

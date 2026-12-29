@@ -35,7 +35,8 @@ PRESET_TO_ASPECT_RATIO: dict[str, str] = {
 
 MODEL_FOR_PROVIDER: dict[str, str] = {
     "openai": "gpt-image-2",
-    "gemini": "gemini-3-pro-image-preview",
+    "gemini": "gemini-nano-banana-3",
+    "cloudflare": "@cf/black-forest-labs/flux-2-klein-4b",
 }
 
 _BRAND_NAME_NON_ALNUM = re.compile(r"[^a-z0-9]+")

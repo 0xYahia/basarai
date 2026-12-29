@@ -32,7 +32,8 @@ def test_aspect_ratios_are_from_supported_set():
 def test_model_for_provider():
     assert MODEL_FOR_PROVIDER == {
         "openai": "gpt-image-2",
-        "gemini": "gemini-3-pro-image-preview",
+        "gemini": "gemini-nano-banana-3",
+        "cloudflare": "@cf/black-forest-labs/flux-2-klein-4b",
     }
 
 

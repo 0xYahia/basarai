@@ -101,7 +101,7 @@ export interface UpsertKitRequest {
   answers: KitAnswers
 }
 
-export type Provider = 'openai' | 'gemini'
+export type Provider = 'openai' | 'gemini' | 'cloudflare'
 export type LogoMode = 'none' | 'prompt' | 'watermark' | 'both'
 export type GenerationStatus = 'pending' | 'processing' | 'succeeded' | 'failed'
 
