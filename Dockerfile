@@ -37,13 +37,14 @@ WORKDIR /app
 COPY --from=backend-builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
 COPY --from=backend-builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
 
-COPY backend/app /app/backend/app
+# --chmod: exFAT/network drives report owner-only modes, which appuser can't read
+COPY --chmod=755 backend/app /app/backend/app
 
-COPY --from=frontend-builder /app/frontend/.next/standalone /app/frontend
-COPY --from=frontend-builder /app/frontend/.next/static /app/frontend/.next/static
-COPY --from=frontend-builder /app/frontend/public /app/frontend/public
+COPY --chmod=755 --from=frontend-builder /app/frontend/.next/standalone /app/frontend
+COPY --chmod=755 --from=frontend-builder /app/frontend/.next/static /app/frontend/.next/static
+COPY --chmod=755 --from=frontend-builder /app/frontend/public /app/frontend/public
 
-COPY scripts/container-entrypoint.sh /app/scripts/container-entrypoint.sh
+COPY --chmod=755 scripts/container-entrypoint.sh /app/scripts/container-entrypoint.sh
 RUN chmod +x /app/scripts/container-entrypoint.sh
 
 ARG NEXT_PUBLIC_SUPABASE_URL

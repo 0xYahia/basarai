@@ -35,6 +35,10 @@ from app.services.prompt_composer import BrandContext, build_platform_context, c
 from app.services.providers.base import ProviderError, ProviderResult
 from app.services.providers.gemini_image import gemini_generate
 from app.services.providers.openai_image import openai_generate
+from app.services.providers.placeholder_image import (
+    PLACEHOLDER_MODEL,
+    placeholder_generate,
+)
 from app.services.watermark import apply_watermark
 
 logger = logging.getLogger(__name__)
@@ -283,7 +287,11 @@ async def generate_image(
 
     preset_w, preset_h, _label = PLATFORM_PRESETS[body.platform_preset.value]
 
-    active_key = _get_active_key_or_400(brand_id, body.provider.value)
+    # Test mode never touches a provider or its key, even when one is saved.
+    test_mode = settings.IMAGE_TEST_MODE
+    active_key = (
+        None if test_mode else _get_active_key_or_400(brand_id, body.provider.value)
+    )
 
     aspect_ratio = PRESET_TO_ASPECT_RATIO[body.platform_preset.value]
     platform = build_platform_context(
@@ -295,7 +303,9 @@ async def generate_image(
     brand_context = _get_brand_kit_context(brand_id, brand_name)
 
     generation_id = uuid4()
-    resolved_model = MODEL_FOR_PROVIDER[body.provider.value]
+    resolved_model = (
+        PLACEHOLDER_MODEL if test_mode else MODEL_FOR_PROVIDER[body.provider.value]
+    )
 
     client = get_service_client()
     client.table("generations").insert(
@@ -332,11 +342,19 @@ async def generate_image(
             brand_has_logo=brand_has_logo,
         )
 
-        api_key = read_secret(active_key["vault_secret_id"])
+        api_key = read_secret(active_key["vault_secret_id"]) if active_key else None
 
         try:
-            if body.provider is ProviderEnum.openai:
-                result: ProviderResult = await asyncio.wait_for(
+            result: ProviderResult
+            if test_mode:
+                result = await asyncio.to_thread(
+                    placeholder_generate,
+                    prompt=body.prompt,
+                    width=preset_w,
+                    height=preset_h,
+                )
+            elif body.provider is ProviderEnum.openai:
+                result = await asyncio.wait_for(
                     openai_generate(
                         api_key=api_key,
                         prompt=full_prompt,
@@ -401,15 +419,16 @@ async def generate_image(
             .execute()
         )
 
-        try:
-            client.table("provider_keys").update({"last_used_at": now_iso}).eq(
-                "id", active_key["id"]
-            ).execute()
-        except Exception:
-            logger.warning(
-                "Failed to update last_used_at for key %s (non-critical)",
-                active_key["id"],
-            )
+        if active_key:
+            try:
+                client.table("provider_keys").update({"last_used_at": now_iso}).eq(
+                    "id", active_key["id"]
+                ).execute()
+            except Exception:
+                logger.warning(
+                    "Failed to update last_used_at for key %s (non-critical)",
+                    active_key["id"],
+                )
 
         row = updated.data[0] if updated.data else None
         if row is None:

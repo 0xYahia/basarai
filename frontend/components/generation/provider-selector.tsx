@@ -3,6 +3,7 @@
 import type { Provider } from '@/types'
 import type { ActiveKeys } from '@/hooks/use-active-keys'
 import { NoKeyNotice } from '@/components/generation/no-key-notice'
+import { Notice } from '@/components/ui/notice'
 import { Eyebrow } from '@/components/ui/eyebrow'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 
@@ -10,12 +11,13 @@ interface ProviderSelectorProps {
   value: Provider
   onChange: (value: Provider) => void
   activeKeys: ActiveKeys
+  testMode: boolean
   brandId: string
   disabled?: boolean
 }
 
 export function ProviderSelector({
-  value, onChange, activeKeys, brandId, disabled,
+  value, onChange, activeKeys, testMode, brandId, disabled,
 }: ProviderSelectorProps) {
   const currentHasKey =
     (value === 'openai' && activeKeys.openaiActive) ||
@@ -34,7 +36,11 @@ export function ProviderSelector({
           { value: 'gemini', label: 'Gemini' },
         ]}
       />
-      {!currentHasKey && <NoKeyNotice provider={value} brandId={brandId} />}
+      {testMode ? (
+        <Notice>Test mode: free placeholder images, no AI.</Notice>
+      ) : (
+        !currentHasKey && <NoKeyNotice provider={value} brandId={brandId} />
+      )}
     </div>
   )
 }

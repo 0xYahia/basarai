@@ -30,7 +30,7 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
-  const { activeKeys, loading: keysLoading } = useActiveKeys(brandId)
+  const { activeKeys, testMode, loading: keysLoading } = useActiveKeys(brandId)
   const { state, generate, reset } = useGenerate(brandId)
 
   useEffect(() => {
@@ -53,14 +53,15 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
 
   const trimmedLen = prompt.trim().length
   const submitting = state.status === 'submitting'
-  const hasActiveKey =
+  const canUseProvider =
+    testMode ||
     (provider === 'openai' && activeKeys.openaiActive) ||
     (provider === 'gemini' && activeKeys.geminiActive)
   const generateDisabled =
     submitting ||
     trimmedLen < 3 ||
     trimmedLen > 4000 ||
-    !hasActiveKey
+    !canUseProvider
 
   const presetInfo = PLATFORM_PRESETS[preset]
   const canvasStatus =
@@ -125,6 +126,7 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
               value={provider}
               onChange={setProvider}
               activeKeys={activeKeys}
+              testMode={testMode}
               brandId={brandId}
               disabled={submitting}
             />

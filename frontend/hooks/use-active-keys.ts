@@ -11,6 +11,8 @@ export interface ActiveKeys {
 
 interface UseActiveKeysResult {
   activeKeys: ActiveKeys
+  /** Backend draws free placeholder images, so no provider key is needed. */
+  testMode: boolean
   loading: boolean
   error: string | null
   refetch: () => Promise<void>
@@ -21,12 +23,19 @@ export function useActiveKeys(brandId: string): UseActiveKeysResult {
     openaiActive: false,
     geminiActive: false,
   })
+  const [testMode, setTestMode] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
     setError(null)
+    try {
+      const health = await apiRequest<{ image_test_mode?: boolean }>('/health')
+      setTestMode(health.image_test_mode === true)
+    } catch {
+      setTestMode(false)
+    }
     try {
       const keys = await apiRequest<ProviderKey[]>(`/brands/${brandId}/keys`)
       setActiveKeys({
@@ -46,5 +55,5 @@ export function useActiveKeys(brandId: string): UseActiveKeysResult {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandId])
 
-  return { activeKeys, loading, error, refetch: load }
+  return { activeKeys, testMode, loading, error, refetch: load }
 }

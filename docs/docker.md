@@ -61,6 +61,7 @@ The application is available at `http://localhost:3001`.
 | `CLERK_ISSUER` | Yes | — | Clerk Frontend API host as `https://…` (JWKS is `{CLERK_ISSUER}/.well-known/jwks.json`) |
 | `CLERK_AUTHORIZED_PARTIES` | Yes | — | Comma-separated browser origins allowed as JWT `azp` |
 | `STORAGE_BUCKET` | No | `brand-assets` | Storage bucket name |
+| `IMAGE_TEST_MODE` | No | `false` | `true` makes Generate draw a free placeholder image instead of calling OpenAI/Gemini. Keep off in production |
 | `ADMIN_EMAILS` | No | (empty) | Comma-separated operator emails |
 | `CORS_ORIGINS` | No | `http://localhost:3001,...` | Comma-separated allowed origins (must match the host port you expose) |
 
