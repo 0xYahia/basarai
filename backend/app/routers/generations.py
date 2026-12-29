@@ -33,6 +33,7 @@ from app.services.presets import (
 )
 from app.services.prompt_composer import BrandContext, build_platform_context, compose_full_prompt
 from app.services.providers.base import ProviderError, ProviderResult
+from app.services.providers.cloudflare_image import cloudflare_generate
 from app.services.providers.gemini_image import gemini_generate
 from app.services.providers.openai_image import openai_generate
 from app.services.providers.placeholder_image import (
@@ -289,9 +290,18 @@ async def generate_image(
 
     # Test mode never touches a provider or its key, even when one is saved.
     test_mode = settings.IMAGE_TEST_MODE
-    active_key = (
-        None if test_mode else _get_active_key_or_400(brand_id, body.provider.value)
-    )
+    active_key = None
+    if not test_mode:
+        if body.provider is ProviderEnum.cloudflare:
+            # Uses the server's own credentials, not a per-brand key.
+            if not settings.cloudflare_enabled:
+                raise _error_response(
+                    400,
+                    "CLOUDFLARE_NOT_CONFIGURED",
+                    "Cloudflare is not set up on this server.",
+                )
+        else:
+            active_key = _get_active_key_or_400(brand_id, body.provider.value)
 
     aspect_ratio = PRESET_TO_ASPECT_RATIO[body.platform_preset.value]
     platform = build_platform_context(
@@ -352,6 +362,18 @@ async def generate_image(
                     prompt=body.prompt,
                     width=preset_w,
                     height=preset_h,
+                )
+            elif body.provider is ProviderEnum.cloudflare:
+                result = await asyncio.wait_for(
+                    cloudflare_generate(
+                        account_id=settings.CLOUDFLARE_ACCOUNT_ID,
+                        api_token=settings.CLOUDFLARE_API_TOKEN,
+                        prompt=full_prompt,
+                        width=preset_w,
+                        height=preset_h,
+                        model=resolved_model,
+                    ),
+                    timeout=120.0,
                 )
             elif body.provider is ProviderEnum.openai:
                 result = await asyncio.wait_for(

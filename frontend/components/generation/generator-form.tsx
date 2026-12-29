@@ -30,7 +30,7 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
-  const { activeKeys, testMode, loading: keysLoading } = useActiveKeys(brandId)
+  const { activeKeys, testMode, cloudflareEnabled, loading: keysLoading } = useActiveKeys(brandId)
   const { state, generate, reset } = useGenerate(brandId)
 
   useEffect(() => {
@@ -39,7 +39,10 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
 
   useEffect(() => {
     if (keysLoading || providerInitialized) return
-    if (activeKeys.openaiActive && !activeKeys.geminiActive) {
+    if (cloudflareEnabled) {
+      // Free, so never default to a provider that bills the user.
+      setProvider('cloudflare')
+    } else if (activeKeys.openaiActive && !activeKeys.geminiActive) {
       setProvider('openai')
     } else if (!activeKeys.openaiActive && activeKeys.geminiActive) {
       setProvider('gemini')
@@ -49,12 +52,13 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
       setProvider('openai')
     }
     setProviderInitialized(true)
-  }, [keysLoading, activeKeys, providerInitialized])
+  }, [keysLoading, activeKeys, cloudflareEnabled, providerInitialized])
 
   const trimmedLen = prompt.trim().length
   const submitting = state.status === 'submitting'
   const canUseProvider =
     testMode ||
+    (provider === 'cloudflare' && cloudflareEnabled) ||
     (provider === 'openai' && activeKeys.openaiActive) ||
     (provider === 'gemini' && activeKeys.geminiActive)
   const generateDisabled =
@@ -127,6 +131,7 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
               onChange={setProvider}
               activeKeys={activeKeys}
               testMode={testMode}
+              cloudflareEnabled={cloudflareEnabled}
               brandId={brandId}
               disabled={submitting}
             />

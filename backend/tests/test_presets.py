@@ -33,6 +33,7 @@ def test_model_for_provider():
     assert MODEL_FOR_PROVIDER == {
         "openai": "gpt-image-2",
         "gemini": "gemini-nano-banana-3",
+        "cloudflare": "@cf/black-forest-labs/flux-2-klein-4b",
     }
 
 

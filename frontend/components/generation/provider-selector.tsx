@@ -12,14 +12,16 @@ interface ProviderSelectorProps {
   onChange: (value: Provider) => void
   activeKeys: ActiveKeys
   testMode: boolean
+  cloudflareEnabled: boolean
   brandId: string
   disabled?: boolean
 }
 
 export function ProviderSelector({
-  value, onChange, activeKeys, testMode, brandId, disabled,
+  value, onChange, activeKeys, testMode, cloudflareEnabled, brandId, disabled,
 }: ProviderSelectorProps) {
   const currentHasKey =
+    (value === 'cloudflare' && cloudflareEnabled) ||
     (value === 'openai' && activeKeys.openaiActive) ||
     (value === 'gemini' && activeKeys.geminiActive)
 
@@ -32,6 +34,9 @@ export function ProviderSelector({
         onChange={onChange}
         disabled={disabled}
         options={[
+          ...(cloudflareEnabled
+            ? [{ value: 'cloudflare' as const, label: 'Cloudflare (free)' }]
+            : []),
           { value: 'openai', label: 'OpenAI' },
           { value: 'gemini', label: 'Gemini' },
         ]}

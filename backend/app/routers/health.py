@@ -12,4 +12,5 @@ async def health_check():
         "status": "healthy",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "image_test_mode": settings.IMAGE_TEST_MODE,
+        "cloudflare_enabled": settings.cloudflare_enabled,
     }

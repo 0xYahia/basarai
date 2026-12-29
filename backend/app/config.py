@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     STORAGE_BUCKET: str = "brand-assets"
     ADMIN_EMAILS: str = ""
     IMAGE_TEST_MODE: bool = False
+    CLOUDFLARE_ACCOUNT_ID: str = ""
+    CLOUDFLARE_API_TOKEN: str = ""
     HOST: str = "127.0.0.1"
     PORT: int = 8000
     CORS_ORIGINS: str = "http://localhost:3001,http://127.0.0.1:3001,http://localhost,http://localhost:3000"
@@ -19,6 +21,10 @@ class Settings(BaseSettings):
         case_sensitive=True,
         extra="ignore",
     )
+
+    @property
+    def cloudflare_enabled(self) -> bool:
+        return bool(self.CLOUDFLARE_ACCOUNT_ID and self.CLOUDFLARE_API_TOKEN)
 
 
 settings = Settings()
